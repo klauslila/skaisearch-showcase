@@ -308,7 +308,7 @@ otherwise straddle the train/test boundary.
 | Per-month seasonality index | Rejected by the gate | A monthly mean flattens the in-holiday spike |
 | Per-route climate lift | Rejected, retried nightly | Falls back to holiday-only until the data carries it |
 | Booking-curve forecaster | Built, gated off | In-sample win was per-route leakage. Naive wins the time split at every horizon |
-| Holiday calendars as price-model inputs | Rejected in A/B, retest in 2027 | A calendar shifted two weeks earned most of the same gain |
+| Holiday calendars as price-model inputs | Live since late November 2026 | Beat the old model on three weeks of fresh fares. A calendar shifted two weeks still ties it on known routes |
 
 <!-- stats:start:model · generated from the promoted model, do not hand-edit -->
 The promoted model's typical error runs **54% below** a route×lead median baseline (RMSE **220** vs **478**), off by **10.8%** on average, fitted on
@@ -347,11 +347,17 @@ projected from earlier years, and only for countries whose projection passes a h
 source that fails is never read as no holidays, a refresh that would shrink coverage is refused, and a daily
 check measures how far each origin's calendar reaches against the 200-day pricing horizon.
 
-Feeding those calendars into the price model was tested and rejected. It removed most of a known
-over-estimate for early April 2027, where the model replays 2026's Easter, but a calendar shifted by two
-weeks removed most of it too, so the gain was not holiday knowledge. And the only Easter in the data had
-been seen within 60 days of departure, so the model carried that premium to Easter 2027 fares six months
-out and over-priced them by 4 to 13%.
+Since late November 2026 the AI model reads those calendars directly. It prices a fare from a description
+of the trip, such as the distance, the destination and its usual weather when you land, the holidays at both
+ends and how many airlines fly the route. It no longer sees the date as a position in the year, so Easter
+counts wherever it falls. Every row is also learned a second time with the place name blanked out, so it can
+price somewhere it has never seen from the first night. On three weeks of fares scraped after both models
+were trained, it beat the old one on routes we track (7.5% median error against 8.3%) and was about 10% off
+on eight European destinations left out of training. Holiday knowledge itself is still unproven. With one
+Easter and one of each school break in the data, a calendar shifted by two weeks scores almost as well on the
+routes it knows. It also over-prices those periods by 2 to 8.5% when they're booked six months ahead, since
+most of what it learned about them came from fares close to departure. I'll retest once a second Easter is
+in the data.
 
 ---
 
