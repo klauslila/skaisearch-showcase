@@ -353,7 +353,10 @@ ends and how many airlines fly the route. It no longer sees the date as a positi
 counts wherever it falls. Every row is also learned a second time with the place name blanked out, so it can
 price somewhere it has never seen from the first night. On three weeks of fares scraped after both models
 were trained, it beat the old one on routes we track (7.5% median error against 8.3%) and was about 10% off
-on eight European destinations left out of training. Holiday knowledge itself is still unproven. With one
+on eight European destinations left out of training. Europe is where it has the most tracked neighbours. A
+later test left seven Asian cities out one at a time, and they came out about 21% off, mostly too high, with
+Bali 41% over. With a whole region left out it was 23 to 49% off. Holiday knowledge itself is still
+unproven. With one
 Easter and one of each school break in the data, a calendar shifted by two weeks scores almost as well on the
 routes it knows. It also over-prices those periods by 2 to 8.5% when they're booked six months ahead, since
 most of what it learned about them came from fares close to departure. I'll retest once a second Easter is
@@ -406,7 +409,7 @@ sequenceDiagram
 | Nightly | 03:00 | Retrain and gate, recompute distributions, invalidate stale observations, refresh feature data, regenerate published figures, `pg_dump` |
 | Backups | Daily 13:15, WAL continuously | Weekly full and daily differential to both copies, then a check of the bucket's protections. Every 28 days, a restore drill from the offsite copy |
 | Alert watcher | Every 10 min | Fires once all three sources report for a schedule window, with a timeout so a stalled source cannot block alerts |
-| Ops watchdog | Every 5 min | Mails when the API is down or slow, a query runs long, a container stops, disk runs low or a source stops saving data. Also when WAL archiving fails, a backup goes stale or the offsite bucket loses a protection or nears its cap |
+| Ops watchdog | Every 5 min | Mails when the API is down or slow, a query runs long, a container stops, disk runs low, a source stops saving data or a scheduled run never starts. Also when WAL archiving fails, a backup goes stale or the offsite bucket loses a protection or nears its cap |
 
 ### Resilience and disaster recovery
 
