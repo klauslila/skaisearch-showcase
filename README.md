@@ -33,13 +33,13 @@
 | **3 · Model (ML)** | Nightly retrain, promotion gate, inference | [skaisearch.com](https://skaisearch.com), no login |
 
 <!-- stats:start:strip · generated from the live database, do not hand-edit -->
-**38.9M+** price observations · **4.05M+** flights · **4,580k+** logged query attempts ·
-**3,300+** collection runs · **72** active routes · **60** airports · **10.3 GB** on disk ·
+**39.2M+** price observations · **4.12M+** flights · **4,620k+** logged query attempts ·
+**3,300+** collection runs · **72** active routes · **60** airports · **10.4 GB** on disk ·
 collecting since 2026-02-02.
 <!-- stats:end:strip -->
 
 <!-- stats:start:codebase · generated from the schema and the working tree, do not hand-edit -->
-32 tables · 48 migrations · 136 named queries.
+32 tables · 49 migrations · 136 named queries.
 <!-- stats:end:codebase -->
 
 ## 🏗 Architecture
@@ -311,21 +311,21 @@ otherwise straddle the train/test boundary.
 | Holiday calendars as price-model inputs | Live since late November 2026 | Beat the old model on three weeks of fresh fares. A calendar shifted two weeks still ties it on known routes |
 
 <!-- stats:start:model · generated from the promoted model, do not hand-edit -->
-The promoted model's typical error runs **56% below** a route×lead median baseline (RMSE **217** vs **492**), off by **10.7%** on average, fitted on
-361,913 rows across 400 trees. Each figure is the median of 4 separate 14-day runs, so one lucky window can't carry it. On those same windows it scores R² 0.91 against a 0.58 baseline, quoted per-window because R² divides by each window's own variance and so isn't comparable between runs. Pushed to **49 days out** the reduction is **51%**, at **12.9%** error. Gain by feature:
+The promoted model's typical error runs **56% below** a route×lead median baseline (RMSE **218** vs **494**), off by **10.8%** on average, fitted on
+364,750 rows across 400 trees. Each figure is the median of 4 separate 14-day runs, so one lucky window can't carry it. On those same windows it scores R² 0.91 against a 0.58 baseline, quoted per-window because R² divides by each window's own variance and so isn't comparable between runs. Pushed to **49 days out** the reduction is **51%**, at **12.7%** error. Gain by feature:
 
 | Feature | Gain | Feature | Gain |
 |---|---|---|---|
-| Distance / haul | ██████████ 42.2% | Airport size | ▍ 1.8% |
-| Trip type | ████▍ 18.5% | Origin | ▍ 1.6% |
-| Destination location | █▉ 8.4% | Source | ▎ 1.4% |
-| Christmas and Easter | ▉ 3.7% | Usual weather there | ▎ 1.2% |
-| Holidays at home | ▊ 3.6% | Holidays there | ▏ 0.9% |
-| Airline | ▊ 3.5% | Lead time (days) | ▏ 0.7% |
-| Stops | ▊ 3.3% | Carriers | ▏ 0.7% |
-| Destination | ▋ 3.0% | Climate season | ▏ 0.4% |
-| Competition on the route | ▌ 2.4% | Day of week | ▏ 0.3% |
-| Domestic or international | ▌ 2.3% |  |  |
+| Distance / haul | ██████████ 41.9% | Origin | ▍ 1.6% |
+| Trip type | ████▍ 18.8% | Airport size | ▍ 1.6% |
+| Destination location | █▉ 8.2% | Source | ▎ 1.4% |
+| Christmas and Easter | ▉ 3.8% | Usual weather there | ▎ 1.3% |
+| Holidays at home | ▉ 3.7% | Holidays there | ▏ 1.0% |
+| Airline | ▊ 3.6% | Lead time (days) | ▏ 0.8% |
+| Stops | ▊ 3.2% | Carriers | ▏ 0.7% |
+| Destination | ▋ 3.1% | Climate season | ▏ 0.5% |
+| Competition on the route | ▋ 2.7% | Day of week | ▏ 0.2% |
+| Domestic or international | ▌ 2.2% |  |  |
 <!-- stats:end:model -->
 
 One feature module is imported by both trainer and sidecar, so no second implementation can drift. Published
