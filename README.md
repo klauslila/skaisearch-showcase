@@ -155,7 +155,10 @@ sequenceDiagram
 **Every query writes an outcome, not only the ones that found fares.** That is what separates no-availability
 from being blocked, and the distinction has teeth: one source once read as 40% empty, and 100% of those rows
 had a successful result from a different source for the same route and date. Relabelled, and that class is
-excluded from availability features.
+excluded from availability features. In December Google began answering some searches with a page that
+checks for a browser running JavaScript, and the parser read it as no flights: about 370 false empties a run.
+The page is now recognised and the search is asked again, through the proxy and after a short wait. One that
+never gets past it is recorded as blocked.
 
 The same log retires dead queries. A route that has had nothing but empty answers from a source for two
 weeks since its last success stops being asked of that source, and gets one re-check a week. Only an empty
@@ -200,6 +203,11 @@ index-only scan bought nothing, because the cost was the row count rather than t
 the only writers, so the rollup refreshes when a run finishes and is never stale by more than the gap
 between runs.
 
+The homepage chart turned out to make the same mistake. Its caption promised the lowest price ever found
+for each departure date, and it filtered on validity, so each date showed only its price from the latest
+scrape: Shanghai on 20 December read A$11,284 when A$2,452 had been found a week earlier. In December it
+moved to the same rollup, which answers in 0.05 s where the old query took 1.2 s.
+
 Timing every endpoint to find the others turned up the opposite result too. The slowest one left, 4.1 s over
 a 30 day window, had no caller anywhere, so it was deleted rather than optimised. Its window looked bounded
 and its cost was not.
@@ -216,7 +224,7 @@ pin a pool slot against the scrapers.
 Collection is planned to run into 2028, and at about 0.65 GB a week the plain price table would not have
 fitted the disk. In November it became a compressed TimescaleDB hypertable in weekly chunks. Chunks older
 than 60 days compress from 2.4 GB to 304 MB, which took the table from 8.7 GB to 3.9 GB, and the
-departure-date rollup now refreshes in 23 s instead of up to a minute. The new table was built beside the
+departure-date rollup refreshed in 23 s instead of up to a minute. The new table was built beside the
 live one and swapped in with one short transaction, a three-and-a-half-minute job with the scrapers paused.
 
 Compression changes what an update costs. One that can reach a compressed chunk unpacks all of it and
@@ -355,7 +363,10 @@ price somewhere it has never seen from the first night. On three weeks of fares 
 were trained, it beat the old one on routes we track (7.5% median error against 8.3%) and was about 10% off
 on eight European destinations left out of training. Europe is where it has the most tracked neighbours. A
 later test left seven Asian cities out one at a time, and they came out about 21% off, mostly too high, with
-Bali 41% over. With a whole region left out it was 23 to 49% off. Holiday knowledge itself is still
+Bali 41% over. With a whole region left out it was 23 to 49% off. Two new routes were then priced before
+their first fare. A week later Kuala Lumpur was 14% off and Mauritius 41%, both too low. Eight more Asian
+cities followed: five came in at 11 to 13%, and Shanghai, Manila and Osaka at 16 to 23%. Scaling a route
+by its first day's fares helps most where the first price was far off. Holiday knowledge itself is still
 unproven. With one
 Easter and one of each school break in the data, a calendar shifted by two weeks scores almost as well on the
 routes it knows. It also over-prices those periods by 2 to 8.5% when they're booked six months ahead, since
