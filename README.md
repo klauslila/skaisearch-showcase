@@ -418,7 +418,7 @@ sequenceDiagram
 | Keep the stack up | At login, then every 2 min | Starts any long-running service that is not running, and leaves healthy ones untouched |
 | Collection | 4× daily per source, 3× for one | One-shot container per source |
 | Nightly | 03:00 | Retrain and gate, recompute distributions, invalidate stale observations, refresh feature data, regenerate published figures, `pg_dump` |
-| Backups | Daily 13:15, WAL continuously | Weekly full and daily differential to both copies, then a check of the bucket's protections. Every 28 days, a restore drill from the offsite copy |
+| Backups | Daily 13:15, WAL continuously | Weekly full and daily differential to both copies, with the Mac copy's full early when its disk runs short, then a check of the bucket's protections. Four weeks after the last good drill, at the next Mac full, a restore drill from the offsite copy if the disk has room |
 | Alert watcher | Every 10 min | Fires once all three sources report for a schedule window, with a timeout so a stalled source cannot block alerts |
 | Ops watchdog | Every 5 min | Mails when the API is down or slow, a query runs long, a container stops, disk runs low, a source stops saving data or a scheduled run never starts. Also when WAL archiving fails, a backup goes stale or the offsite bucket loses a protection or nears its cap |
 
@@ -429,9 +429,13 @@ written and closes a segment at least every five minutes, which is the most data
 nightly dump alone it was up to a day. Every segment goes to two copies: a folder on the Mac outside the VM
 image and a Backblaze B2 bucket. Everything bound for B2 is encrypted before upload, and the bucket has Object
 Lock in compliance mode for seven days, so no one can delete a version inside that window, me and anyone
-holding a stolen key included. A weekly full and a daily differential go to both. Every 28 days a drill
-restores the offsite copy on its own into a throwaway container and checks the result: the first from B2 took
-7 min 36 s, and its price table matched production's row count. A script rebuilds the B2 repository as it
+holding a stolen key included. A weekly full and a daily differential go to both. The Mac keeps only the
+newest differential, since its full and the log reach every moment in between. When the Mac's disk runs short
+its full runs that day instead of on Monday, and the old full goes with its week of log, which frees the space.
+Four weeks after the last good drill, at the next Mac full, a drill restores the offsite copy on its own into a
+throwaway container and checks the result: the first from B2 took 7 min 36 s, and its price table matched
+production's row count. A restore needs room for the whole database, so the drill first checks that the disk
+would stay above its alarm level, and otherwise waits and logs why. A script rebuilds the B2 repository as it
 stood at a past moment, in case the bucket itself is damaged.
 
 The nightly `pg_dump` stays as a second, logical method, and its restore is tested: run end to end into a
