@@ -33,8 +33,8 @@
 | **3 · Model (ML)** | Nightly retrain, promotion gate, inference | [skaisearch.com](https://skaisearch.com), no login |
 
 <!-- stats:start:strip · generated from the live database, do not hand-edit -->
-**42.3M+** price observations · **4.67M+** flights · **4,980k+** logged query attempts ·
-**3,400+** collection runs · **72** active routes · **60** airports · **11.5 GB** on disk ·
+**42.7M+** price observations · **4.73M+** flights · **5,020k+** logged query attempts ·
+**3,400+** collection runs · **72** active routes · **60** airports · **11.7 GB** on disk ·
 collecting since 2026-02-02.
 <!-- stats:end:strip -->
 
@@ -319,20 +319,20 @@ otherwise straddle the train/test boundary.
 | Holiday calendars as price-model inputs | Live since late November 2026 | Beat the old model on three weeks of fresh fares. A calendar shifted two weeks still ties it on known routes |
 
 <!-- stats:start:model · generated from the promoted model, do not hand-edit -->
-The promoted model's typical error runs **56% below** a route×lead median baseline (RMSE **226** vs **515**), off by **10.7%** on average, fitted on
-390,586 rows across 400 trees. Each figure is the median of 4 separate 14-day runs, so one lucky window can't carry it. On those same windows it scores R² 0.92 against a 0.56 baseline, quoted per-window because R² divides by each window's own variance and so isn't comparable between runs. Pushed to **49 days out** the reduction is **53%**, at **12.9%** error. Gain by feature:
+The promoted model's typical error runs **56% below** a route×lead median baseline (RMSE **226** vs **517**), off by **10.7%** on average, fitted on
+393,231 rows across 400 trees. Each figure is the median of 4 separate 14-day runs, so one lucky window can't carry it. On those same windows it scores R² 0.92 against a 0.56 baseline, quoted per-window because R² divides by each window's own variance and so isn't comparable between runs. Pushed to **49 days out** the reduction is **54%**, at **13.1%** error. Gain by feature:
 
 | Feature | Gain | Feature | Gain |
 |---|---|---|---|
-| Distance / haul | ██████████ 43.4% | Origin | ▎ 1.5% |
-| Trip type | ████▍ 19.3% | Source | ▎ 1.3% |
-| Destination location | █▊ 7.7% | Domestic or international | ▎ 1.3% |
-| Christmas and Easter | ▉ 4.2% | Usual weather there | ▎ 1.2% |
+| Distance / haul | ██████████ 43.3% | Origin | ▎ 1.6% |
+| Trip type | ████▏ 17.9% | Domestic or international | ▎ 1.5% |
+| Destination location | █▉ 8.5% | Usual weather there | ▎ 1.3% |
+| Christmas and Easter | ▉ 4.3% | Source | ▎ 1.2% |
 | Holidays at home | ▉ 3.8% | Holidays there | ▏ 1.0% |
-| Airline | ▊ 3.4% | Lead time (days) | ▏ 0.8% |
-| Destination | ▊ 3.3% | Carriers | ▏ 0.6% |
-| Stops | ▌ 2.6% | Climate season | ▏ 0.4% |
-| Competition on the route | ▌ 2.2% | Day of week | ▏ 0.2% |
+| Airline | ▊ 3.5% | Lead time (days) | ▏ 0.8% |
+| Destination | ▋ 3.1% | Carriers | ▏ 0.6% |
+| Stops | ▋ 2.9% | Climate season | ▏ 0.4% |
+| Competition on the route | ▌ 2.4% | Day of week | ▏ 0.2% |
 | Airport size | ▍ 1.8% |  |  |
 <!-- stats:end:model -->
 
