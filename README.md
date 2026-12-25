@@ -65,7 +65,7 @@ flowchart TB
     SCX --> PGX
     PGX -->|"WAL · backups"| R1
   end
-  PGX -->|"WAL · backups<br/>encrypted first"| B2[("Backblaze B2<br/>Object Lock · 7 days")]
+  PGX -->|"WAL · backups<br/>encrypted first"| B2[("Backblaze B2<br/>Object Lock · 14 days")]
 ```
 
 | Non-functional requirement | Implementation |
@@ -420,6 +420,7 @@ sequenceDiagram
 | Nightly | 03:00 | Retrain and gate, recompute distributions, invalidate stale observations, refresh feature data, regenerate published figures, `pg_dump` |
 | Backups | Daily 13:15, WAL continuously | Weekly full and daily differential to both copies, with the Mac copy's full early when its disk runs short, then a check of the bucket's protections. Four weeks after the last good drill, at the next Mac full, a restore drill from the offsite copy if the disk has room |
 | Alert watcher | Every 10 min | Fires once all three sources report for a schedule window, with a timeout so a stalled source cannot block alerts |
+| Host updates | 07:45 | Installs an OrbStack release once it has been on offer for 14 days, if no scrape is running and a recent backup is good, then checks the stack and mails the result. For macOS it only mails, since a restart needs a password typed at the Mac |
 | Ops watchdog | Every 5 min | Mails when the API is down or slow, a query runs long, a container stops, disk runs low, a source stops saving data or a scheduled run never starts. Also when WAL archiving fails, a backup goes stale or the offsite bucket loses a protection or nears its cap |
 
 ### Resilience and disaster recovery
@@ -482,6 +483,7 @@ during the first scheduled run on the fixed image.
 |---|---|
 | Database roles | Least-privilege. API and scrapers cannot change schema, so a leaked credential cannot drop a table or read server files |
 | Secrets | File-mounted, absent from `docker inspect` |
+| Scrapers | See only their own settings, and their database role cannot touch the login tables |
 | Containers | All capabilities dropped, no escalation, non-root, read-only rootfs on the API, resource ceilings |
 | Tokens | Sign-in tokens stored hashed, so a database read cannot be replayed into a session |
 | Guest role | Writes rejected for every unsafe method at one chokepoint, not per endpoint; PII endpoints unreachable |
